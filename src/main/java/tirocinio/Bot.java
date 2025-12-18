@@ -1,0 +1,181 @@
+package tirocinio;
+
+import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.objects.Update;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+
+import java.io.IOException;
+
+public class Bot extends TelegramLongPollingBot {
+    private final UserCollection userCollection;
+
+    public Bot(UserCollection usrCollection){
+        this.userCollection = usrCollection;
+    }
+    @Override
+    public String getBotUsername() {
+        return "tirocinioprojectdefi1_bot";
+    }
+
+    @Override
+    public String getBotToken() {
+        return "8428102252:AAEfYFL0FSwFw_pvtpXopxilDeB7jH1fO7g";
+    }
+
+    @Override
+    public void onUpdateReceived(Update update){
+        var msg = update.getMessage();
+        var user = msg.getFrom();
+        var id = user.getId();
+
+        try {
+            if(msg.getText().equals("/start")){
+                startTheBot(id);
+            }else if(msg.isCommand()){//se il messaggio ricevuto e' un comando
+                manageCommands(msg.getText(), id);
+            }else if(msg.getText().contains("-")){//se il messaggio ricevuto e' una parola d'ordine
+                manageOrderPhrase(msg.getText(), id);
+            }else {
+                sendText(id, msg.getText()+" a te!");
+            }
+        }catch (IOException e){
+            throw  new RuntimeException(e);
+        }
+    }
+
+    private void startTheBot(Long id) throws IOException{
+        if(userCollection.isRegistered(id)){
+            sendText(id, "!!! You profile has already been created");
+        }else {
+            userCollection.saveNewUserById(id);
+            sendText(id, "You profile has been created");
+
+            System.out.println("New user registered! ID: " + id);
+        }
+        sendText(id, "If you want to add or modify your address use the command /updateaddress");
+    }
+
+    private void manageCommands(String command, Long id) throws IOException {
+        if(userCollection.isRegistered(id)){
+            switch (command){
+                case "/updateaddress":
+                    updateUserAddressCommand(id);
+                    break;
+                case "/showmyprofile":
+                    showMyProfileCommand(id);
+                    break;
+                case "/enableaccount":
+                    enableAccountCommand(id);
+                    break;
+                case "/disableaccount":
+                    disableAccountCommand(id);
+                    break;
+                case "/deleteaccount":
+                    deleteAccountCommand(id);
+                    break;
+                default:
+                    sendText(id, "Invalid command!");
+                    break;
+            }
+        }else{
+            sendText(id, "!!! You don't have any account!" +
+                    "\nIf you want to start a new account use /start");
+        }
+    }
+
+    private void manageOrderPhrase(String text, Long id) throws IOException {
+        if(userCollection.isRegistered(id)) {
+            String orderPhrase = text.split("-")[0];
+            switch(orderPhrase){
+                case "address":
+                    String address = text.split("-")[1];
+                    updateUserAddress(id, address);
+                    break;
+                default:
+                    sendText(id, "Invalid order phrase!" +
+                            "\n(If you are not trying to take any action avoid the character '-' while texting with this bot)!");
+                    break;
+            }
+        }else{
+            sendText(id, "Phrases with the character '-' are Order Phrases!"+
+                    "\n!!! You don't have any account!" +
+                    "\nIf you want to start a new account use /start");
+        }
+    }
+
+    private void updateUserAddressCommand(Long id) throws IOException{
+        String instructions = "Send your EVM public address (only for base L2) using this format:" +
+                "\naddress-YourAddress" +
+                "\nExample:" +
+                "\naddress-0x1a5FdBc891c5D4E6aD68064Ae45D43146D4F9f3a";
+        sendText(id, instructions);
+    }
+
+    private void updateUserAddress(Long id, String address) throws IOException{
+        User user = userCollection.getUserById(id);
+        boolean success = user.setUserAddress(address);
+        if(success){
+            user.setEnabled(true);
+            userCollection.saveChangesInDb();
+            sendText(id, "Your address has been changed successfully!");
+        }else {
+            sendText(id, "Invalid address! Please use a valid EVM address!" +
+                    "\nExample:" +
+                    "\naddress-0x1a5FdBc891c5D4E6aD68064Ae45D43146D4F9f3a");
+        }
+    }
+    private void showMyProfileCommand(Long id) throws IOException{
+        String details = userCollection.getUserById(id).toString();
+        sendText(id, details);
+    }
+
+    private void enableAccountCommand(Long id) throws IOException{
+        User user = userCollection.getUserById(id);
+        if(user.isEnabled()){
+            sendText(id, "You profile has already been enabled!");
+        }else if(user.getUserAddress().equals("")) {
+            sendText(id, "In order to enable your account you need to provide an address!" +
+                    "\nUse /updateaddress");
+        }else {
+            user.setEnabled(true);
+            userCollection.saveChangesInDb();
+            sendText(id, "You profile has been enabled!");
+        }
+    }
+
+    private void disableAccountCommand(Long id) throws IOException{
+        User user = userCollection.getUserById(id);
+        if(user.isEnabled()){
+            user.setEnabled(false);
+            userCollection.saveChangesInDb();
+            sendText(id, "You profile has been disabled!");
+        }else {
+            sendText(id, "You profile has already been disabled!");
+        }
+    }
+
+    private void deleteAccountCommand(Long id) throws IOException{
+        if(userCollection.getUserById(id).isEnabled()) {
+            sendText(id, "First disable your account." +
+                    "\nUse /disableaccount");
+        }else{
+            userCollection.deleteUserById(id);
+            sendText(id, "All your data has been deleted." +
+                    "\nIf you want to start it all over from scratch use /start");
+
+            System.out.println("Deleted the user with the ID: "+id);
+        }
+    }
+
+    public void sendText(Long who, String what){
+        SendMessage sm = SendMessage.builder()
+                .chatId(who.toString()) //Who are we sending a message to
+                .text(what).build();    //Message content
+        try {
+            execute(sm);                        //Actually sending the message
+        } catch (TelegramApiException e) {
+            throw new RuntimeException(e);
+        }
+    }
+}
