@@ -13,7 +13,7 @@ public class DataBase {
     private final String file_path;
 
     public DataBase() {
-        file_path = "C:/Users/skull/Documents/JavaProjects/DataBase/users.json";
+        file_path = "C:/Users/skull/Documents/JavaProjects/DataBase/users_temp.json";
     }
 
     public List<User> readUsers() throws IOException {
