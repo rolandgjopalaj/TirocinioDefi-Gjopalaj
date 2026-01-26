@@ -23,7 +23,10 @@ public class Main {
         String userAddress = "0x79f4872c47ced153f5f40ba26f71fa34be5099aa";
         BlockChainDataFetcher dataFetcher = new BlockChainDataFetcher();
         Web3j web3j = Web3j.build(new HttpService("https://base-mainnet.g.alchemy.com/v2/WO4Bw8tGDloyy5WLwOlRM"));
+        PriceFetcher priceFetcher = new PriceFetcher();
+
         List<String> assetsIn = dataFetcher.getUserAssetsIn(web3j, userAddress);
+
         for (String mToken : assetsIn) {
 
             BigInteger supplyBalance = dataFetcher.getBalanceOf(web3j, mToken, userAddress);
@@ -34,6 +37,7 @@ public class Main {
                 String underlying = dataFetcher.getUnderlying(web3j, mToken);
                 BigInteger underlyingDecimals = dataFetcher.getUnderlyingDecimals(web3j, underlying);
                 String underlyingSymbol = dataFetcher.getUnderlyingSymbol(web3j, underlying);
+                double price = priceFetcher.getTokenPrice(underlying);
 
                 if (supplyBalance.compareTo(BigInteger.ZERO) > 0) {
 
@@ -44,11 +48,11 @@ public class Main {
                     BigInteger collateralFactorRaw = dataFetcher.getCollateralFactorMantissa(web3j, mToken);
                     double collateralFactor = Double.parseDouble(dataFetcher.formatAmount(collateralFactorRaw, BigInteger.valueOf(18)));
 
-                    System.out.println("underlyingSymbol: " + underlyingSymbol + ", underlying: " + underlying +", supply: "+ supply +", collateralFactor: "+ collateralFactor );
+                    System.out.println("underlyingSymbol: " + underlyingSymbol + ", underlying: " + underlying +", supply: "+ supply + ", price: "+ price +", collateralFactor: "+ collateralFactor );
                 }
                 if (borrowBalance.compareTo(BigInteger.ZERO) > 0) {
                     double borrow = Double.parseDouble(dataFetcher.formatAmount(borrowBalance, underlyingDecimals));
-                    System.out.println("underlyingSymbol: " + underlyingSymbol + ", underlying: " + underlying +", borrow: "+ borrow);
+                    System.out.println("underlyingSymbol: " + underlyingSymbol + ", underlying: " + underlying +", borrow: "+ borrow + ", price: "+ price);
                 }
             }
         }
