@@ -6,6 +6,7 @@ import org.web3j.protocol.Web3j;
 import org.web3j.protocol.http.HttpService;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
@@ -26,6 +27,8 @@ public class Main {
         PriceFetcher priceFetcher = new PriceFetcher();
 
         List<String> assetsIn = dataFetcher.getUserAssetsIn(web3j, userAddress);
+
+        List<Asset> assetList = new ArrayList<>();
 
         for (String mToken : assetsIn) {
 
@@ -48,15 +51,33 @@ public class Main {
                     BigInteger collateralFactorRaw = dataFetcher.getCollateralFactorMantissa(web3j, mToken);
                     double collateralFactor = Double.parseDouble(dataFetcher.formatAmount(collateralFactorRaw, BigInteger.valueOf(18)));
 
-                    System.out.println("underlyingSymbol: " + underlyingSymbol + ", underlying: " + underlying +", supply: "+ supply + ", price: "+ price +", collateralFactor: "+ collateralFactor );
+                    SuppliedAsset suppliedAsset = new SuppliedAsset(
+                            underlyingSymbol,
+                            underlying,
+                            price,
+                            supply,
+                            collateralFactor
+                    );
+                    assetList.add(suppliedAsset);
                 }
                 if (borrowBalance.compareTo(BigInteger.ZERO) > 0) {
                     double borrow = Double.parseDouble(dataFetcher.formatAmount(borrowBalance, underlyingDecimals));
-                    System.out.println("underlyingSymbol: " + underlyingSymbol + ", underlying: " + underlying +", borrow: "+ borrow + ", price: "+ price);
+
+                    BorrowedAsset borrowedAsset = new BorrowedAsset(
+                            underlyingSymbol,
+                            underlying,
+                            price,
+                            borrow
+                    );
+                    assetList.add(borrowedAsset);
                 }
             }
         }
         web3j.shutdown();
+
+        for(Asset asset : assetList){
+            System.out.println(asset.toString());
+        }
 
     }
 }
