@@ -31,13 +31,22 @@ public class UserCollection {
         }
     }
 
-    public User getUserById(Long id) throws IOException {
+    private User getUserById(Long id) throws IOException {
         for (User u : users){
             if (u.getTelegramID().equals(id)) {
                 return u;
             }
         }
         return null;
+    }
+
+    // Restituisce l'utente o lancia un'eccezione esplicita — mai null
+    public User requireUserById(Long id) throws IOException {
+        User user = getUserById(id);
+        if (user == null) {
+            throw new IllegalStateException("User not found for ID: " + id);
+        }
+        return user;
     }
 
     public boolean isRegistered(Long id) throws IOException {

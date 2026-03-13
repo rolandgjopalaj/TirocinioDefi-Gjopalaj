@@ -135,7 +135,7 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private void updateUserAddress(Long id, String address) throws Exception {
-        User user = userCollection.getUserById(id);
+        User user = userCollection.requireUserById(id);
         boolean success = user.setUserAddress(address);
         if(success){
             user.setEnabled(true);
@@ -162,7 +162,7 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private void updateRiskAppetite(Long id, String appetite) throws IOException{
-        User user = userCollection.getUserById(id);
+        User user = userCollection.requireUserById(id);
         boolean updatedFlag = true;
 
         switch (appetite){
@@ -189,7 +189,7 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private void showMyProfileCommand(Long id) throws Exception {
-        User user = userCollection.getUserById(id);
+        User user = userCollection.requireUserById(id);
 
         showUserMarketState(user);
         String details = user.toString();
@@ -198,7 +198,7 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private void getAssistanceCommand(Long id)  throws IOException{
-        User user = userCollection.getUserById(id);
+        User user = userCollection.requireUserById(id);
         UserMarketState userMarketState = user.getUserMarketState();
 
         double amountToAdd = dataProcessor.findMinCollateralToAdd(
@@ -220,7 +220,7 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private void enableAccountCommand(Long id) throws IOException{
-        User user = userCollection.getUserById(id);
+        User user = userCollection.requireUserById(id);
         if(user.isEnabled()){
             sendText(id, "You profile has already been enabled!");
         }else if(user.getUserAddress().isEmpty()){
@@ -234,7 +234,7 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private void disableAccountCommand(Long id) throws IOException{
-        User user = userCollection.getUserById(id);
+        User user = userCollection.requireUserById(id);
         if(user.isEnabled()){
             user.setEnabled(false);
             userCollection.saveChangesInDb();
@@ -245,15 +245,13 @@ public class Bot extends TelegramLongPollingBot {
     }
 
     private void deleteAccountCommand(Long id) throws IOException{
-        if(userCollection.getUserById(id).isEnabled()) {
-            sendText(id, "First disable your account." +
-                    "\nUse /disableaccount");
-        }else{
+        User user = userCollection.requireUserById(id);
+        if (user.isEnabled()) {
+            sendText(id, "First disable your account.\nUse /disableaccount");
+        } else {
             userCollection.deleteUserById(id);
-            sendText(id, "All your data has been deleted." +
-                    "\nIf you want to start it all over from scratch use /start");
-
-            System.out.println("Deleted the user with the ID: "+id);
+            sendText(id, "All your data has been deleted.\nIf you want to start it all over from scratch use /start");
+            System.out.println("Deleted the user with the ID: " + id);
         }
     }
 

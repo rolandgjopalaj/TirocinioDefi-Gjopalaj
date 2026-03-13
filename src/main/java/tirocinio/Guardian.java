@@ -26,7 +26,7 @@ public class Guardian {
             try {
                 run();
             } catch (Exception e) {
-                throw new RuntimeException(e);
+                System.out.println("Error during Guardian cycle: " + e);
             }
         };
         long initialDelay = 0L; // delay iniziale
