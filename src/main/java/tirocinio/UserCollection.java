@@ -2,6 +2,7 @@ package tirocinio;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class UserCollection {
     private final List<User> users;
@@ -9,7 +10,7 @@ public class UserCollection {
 
     public UserCollection(DataBase db) throws IOException {
         this.db = db;
-        this.users = this.db.readUsers();
+        this.users = new CopyOnWriteArrayList<>(this.db.readUsers());
     }
 
     public List<User> getUsers() {

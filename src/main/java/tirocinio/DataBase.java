@@ -21,7 +21,7 @@ public class DataBase {
         return mapper.readValue(Paths.get(file_path).toFile(), new TypeReference<List<User>>() {});
     }
 
-    public void writeUsers(List<User> users) throws IOException {
+    public synchronized void writeUsers(List<User> users) throws IOException {
         ObjectMapper mapper  = new ObjectMapper();
         mapper.enable(SerializationFeature.INDENT_OUTPUT);
         ObjectWriter writer = mapper.writerWithDefaultPrettyPrinter();
