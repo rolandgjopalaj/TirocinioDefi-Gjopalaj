@@ -28,6 +28,12 @@ public class Bot extends TelegramLongPollingBot {
 
     @Override
     public void onUpdateReceived(Update update){
+
+        // Guardia: ignora aggiornamenti senza messaggio testuale
+        if (update.getMessage() == null || update.getMessage().getText() == null) {
+            return;
+        }
+
         var msg = update.getMessage();
         var user = msg.getFrom();
         var id = user.getId();
@@ -43,7 +49,10 @@ public class Bot extends TelegramLongPollingBot {
                 sendText(id, "'"+msg.getText()+"' is not a command!");
             }
         }catch (Exception e){
-            throw  new RuntimeException(e);
+            // Log completo per debug, messaggio generico all'utente
+            System.out.println("Error processing update from user: " + id + "\n" + e);
+            sendText(id, "An unexpected error occurred. Please try again later.");
+            // NON si rilancia — il thread rimane vivo
         }
     }
 
