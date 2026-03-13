@@ -113,6 +113,12 @@ public class MyDataProcessor {
     }
 
     private double calculateHealthFactor(double collateralBaseWithCtl, double debtBase){
+        if (debtBase <= 0) {
+            return Double.MAX_VALUE; // nessun debito = massima sicurezza
+        }
+        if (collateralBaseWithCtl < 0) {
+            collateralBaseWithCtl = 0; // collaterale non può essere negativo
+        }
         return collateralBaseWithCtl / debtBase;
     }
 
@@ -145,20 +151,29 @@ public class MyDataProcessor {
 
     public double findMinCollateralToAdd(double collateralBaseWithCtl, double debtBase, double targetHF){
         // (CollateralCLT + AmountToAdd) / Debt = TargetHealthFactor
-        if(debtBase <= 0) {
+        if (debtBase <= 0) {
             return 0.0;
-        }else{
-            return (targetHF * debtBase) - collateralBaseWithCtl;
         }
+        if (collateralBaseWithCtl < 0) {
+            collateralBaseWithCtl = 0;
+        }
+        double needed = (targetHF * debtBase) - collateralBaseWithCtl;
+        return Math.max(0.0, needed); // se negativo, HF già sopra target → 0
     }
 
     public double findMinimumDebtToRepay(double collateralBaseWithCtl, double debtBase, double targetHF){
         // CollateralCLT / (Debt - AmountToRepay) = TargetHealthFactor
-        if(debtBase <= 0) {
+        if (debtBase <= 0) {
             return 0.0;
-        }else{
-            return debtBase - (collateralBaseWithCtl/targetHF);
         }
+        if (targetHF <= 0) {
+            return 0.0; // targetHF non valido
+        }
+        if (collateralBaseWithCtl < 0) {
+            collateralBaseWithCtl = 0;
+        }
+        double needed = debtBase - (collateralBaseWithCtl / targetHF);
+        return Math.max(0.0, needed); // se negativo, HF già sopra target → 0
     }
 
     public void shutdown() {
