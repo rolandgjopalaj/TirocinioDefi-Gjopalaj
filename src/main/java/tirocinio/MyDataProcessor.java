@@ -80,7 +80,6 @@ public class MyDataProcessor {
                 }
             }
         }
-        web3j.shutdown();
         return assetList;
     }
 
@@ -160,5 +159,9 @@ public class MyDataProcessor {
         }else{
             return debtBase - (collateralBaseWithCtl/targetHF);
         }
+    }
+
+    public void shutdown() {
+        web3j.shutdown();
     }
 }

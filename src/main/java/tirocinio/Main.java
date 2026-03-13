@@ -9,12 +9,18 @@ public class Main {
 
         DataBase db = new DataBase();
         UserCollection userCollection = new UserCollection(db);
+        MyDataProcessor dataProcessor = new MyDataProcessor();
 
         TelegramBotsApi botsApi = new TelegramBotsApi(DefaultBotSession.class);
-        Bot telegramBot = new Bot(userCollection);
+        Bot telegramBot = new Bot(userCollection, dataProcessor);
         botsApi.registerBot(telegramBot);
 
-        Guardian guardian = new Guardian(userCollection, telegramBot);
+        Guardian guardian = new Guardian(userCollection, telegramBot, dataProcessor);
         guardian.start();
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            guardian.stop();
+            dataProcessor.shutdown();
+        }));
     }
 }

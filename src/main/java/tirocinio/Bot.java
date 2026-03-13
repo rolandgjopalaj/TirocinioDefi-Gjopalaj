@@ -12,9 +12,9 @@ public class Bot extends TelegramLongPollingBot {
     private final UserCollection userCollection;
     private final MyDataProcessor dataProcessor;
 
-    public Bot(UserCollection usrCollection){
+    public Bot(UserCollection usrCollection, MyDataProcessor dataProcessor){
         this.userCollection = usrCollection;
-        this.dataProcessor = new MyDataProcessor();
+        this.dataProcessor = dataProcessor;
     }
     @Override
     public String getBotUsername() {

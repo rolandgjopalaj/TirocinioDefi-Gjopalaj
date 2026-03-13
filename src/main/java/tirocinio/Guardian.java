@@ -15,10 +15,10 @@ public class Guardian {
     private final MyDataProcessor dataProcessor;
     private final Bot telegramBot;
 
-    public Guardian(UserCollection userCollection, Bot telegramBot) {
+    public Guardian(UserCollection userCollection, Bot telegramBot, MyDataProcessor dataProcessor) {
         this.userCollection = userCollection;
         this.telegramBot = telegramBot;
-        this.dataProcessor = new MyDataProcessor();
+        this.dataProcessor = dataProcessor;
     }
 
     public void start(){
