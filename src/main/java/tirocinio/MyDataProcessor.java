@@ -1,6 +1,7 @@
 package tirocinio;
 
 import org.web3j.protocol.Web3j;
+import org.web3j.protocol.core.DefaultBlockParameter;
 import org.web3j.protocol.http.HttpService;
 
 import java.math.BigInteger;
@@ -18,31 +19,43 @@ public class MyDataProcessor {
         priceFetcher = new PriceFetcher();
     }
 
+    // Live mode - called by the bot
     public List<Asset> getAllPositions(String userAddress) throws Exception {
+        return getAllPositions(userAddress, BlockChainDataFetcher.LATEST, 0);
+    }
+
+    // Backtesting mode - called by BacktestRunner
+    public List<Asset> getAllPositions(String userAddress, DefaultBlockParameter blockParam, long blockNumber) throws Exception {
         // Step 1: Get entered markets
-        List<String> assetsIn = dataFetcher.getUserAssetsIn(web3j, userAddress);
+        List<String> assetsIn = dataFetcher.getUserAssetsIn(web3j, userAddress, blockParam);
 
         List<Asset> assetList = new ArrayList<>();
 
         for (String mToken : assetsIn) {
 
-            BigInteger supplyBalance = dataFetcher.getBalanceOf(web3j, mToken, userAddress);
-            BigInteger borrowBalance = dataFetcher.getBorrowBalanceStored(web3j, mToken, userAddress);
+            BigInteger supplyBalance = dataFetcher.getBalanceOf(web3j, mToken, userAddress, blockParam);
+            BigInteger borrowBalance = dataFetcher.getBorrowBalanceStored(web3j, mToken, userAddress, blockParam);
 
             if (supplyBalance.compareTo(BigInteger.ZERO) > 0 || borrowBalance.compareTo(BigInteger.ZERO) > 0) {
 
-                String underlying = dataFetcher.getUnderlying(web3j, mToken);
-                BigInteger underlyingDecimals = dataFetcher.getUnderlyingDecimals(web3j, underlying);
-                String underlyingSymbol = dataFetcher.getUnderlyingSymbol(web3j, underlying);
-                double price = priceFetcher.getTokenPrice(underlying);
+                String underlying = dataFetcher.getUnderlying(web3j, mToken, blockParam);
+                BigInteger underlyingDecimals = dataFetcher.getUnderlyingDecimals(web3j, underlying, blockParam);
+                String underlyingSymbol = dataFetcher.getUnderlyingSymbol(web3j, underlying, blockParam);
+
+                double price;
+                if(blockNumber == 0){//live mode
+                    price = priceFetcher.getTokenPrice(underlying);
+                }else{//historical price at a given block (time in the past)
+                    price = priceFetcher.getTokenPriceAtBlock(underlying, blockNumber);
+                }
 
                 if (supplyBalance.compareTo(BigInteger.ZERO) > 0) {
 
-                    BigInteger exchangeRate = dataFetcher.getExchangeRateStored(web3j, mToken);
+                    BigInteger exchangeRate = dataFetcher.getExchangeRateStored(web3j, mToken, blockParam);
                     BigInteger supplyUnderlying = supplyBalance.multiply(exchangeRate).divide(BigInteger.TEN.pow(18));
                     double supply = Double.parseDouble(dataFetcher.formatAmount(supplyUnderlying, underlyingDecimals));
 
-                    BigInteger collateralFactorRaw = dataFetcher.getCollateralFactorMantissa(web3j, mToken);
+                    BigInteger collateralFactorRaw = dataFetcher.getCollateralFactorMantissa(web3j, mToken, blockParam);
                     double collateralFactor = Double.parseDouble(dataFetcher.formatAmount(collateralFactorRaw, BigInteger.valueOf(18)));
 
                     SuppliedAsset suppliedAsset = new SuppliedAsset(

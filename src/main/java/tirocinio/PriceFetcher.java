@@ -31,6 +31,16 @@ public class PriceFetcher {
         return responseJson.getDouble("usdPrice");
     }
 
+    // Fetch token price at a given block (for backtesting)
+    public double getTokenPriceAtBlock(String tokenAddress, long blockNumber) throws IOException {
+        String url = urlStart + tokenAddress + urlEnd + "&to_block=" + blockNumber;
+
+        String stringResponse = sendRequest(url);
+        JSONObject responseJson = new JSONObject(stringResponse);
+
+        return responseJson.getDouble("usdPrice");
+    }
+
     private String sendRequest(String url) throws IOException {
         Request request = new Request.Builder()
                 .url(url)
