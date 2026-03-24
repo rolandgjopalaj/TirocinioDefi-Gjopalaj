@@ -31,7 +31,7 @@ Motivi per cui questi protocolli vengono utilizzati:
 
 ### Come Collateral Protect aiuterà questi utenti/investitori
 
-- Ci sono piu’ protocolli DeFi di landing che un utente usa contemporaneamente. Per ora la nostra app avrà una dashboard che visualizzerà tutte le “position” che un certo utente ha nei diversi protocolli. Noi useremo il protocollo MoonWell (piu’ avanti si aggiungeranno piu protocolli)
+- Ci sono piu’ protocolli DeFi di landing che un utente usa contemporaneamente. Per ora la nostra app avrà la possibilità visualizzerà tutte le “position” che un certo utente ha nei diversi protocolli. Noi useremo il protocollo MoonWell (piu’ avanti si aggiungeranno piu protocolli)
 - Ci sara’ il meccanismo di notifica, per avvisare l’utente in tempo per prevenire le perdite.
 - Ci saranno dei meccanismi di difesa che aiuteranno gli utenti a migliorare la situazione delle “position”. Esempio:
     - Se una certa “position” sta per entrare un punto critico, il meccanismo calcolerà qual e’ la somma minima da ripagare per abbassare il rischio o aggiungere al collaterale (sistemare Health value).
