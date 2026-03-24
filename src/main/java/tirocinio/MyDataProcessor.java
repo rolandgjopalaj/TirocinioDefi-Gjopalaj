@@ -14,7 +14,7 @@ public class MyDataProcessor {
     private final Web3j web3j;
 
     public MyDataProcessor() {
-        web3j = Web3j.build(new HttpService("https://base-mainnet.g.alchemy.com/v2/WO4Bw8tGDloyy5WLwOlRM"));
+        web3j = Web3j.build(new HttpService("https://base-mainnet.g.alchemy.com/v2/LlsaIK9tp4QwUeqR8-oXY"));//https://base-mainnet.g.alchemy.com/v2/WO4Bw8tGDloyy5WLwOlRM
         dataFetcher = new BlockChainDataFetcher();
         priceFetcher = new PriceFetcher();
     }

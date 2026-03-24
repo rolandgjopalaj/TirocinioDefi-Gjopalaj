@@ -45,7 +45,7 @@ public class UserMarketState {
     public void setBorrowedAssets(List<BorrowedAsset> borrowedAssets) {this.borrowedAssets = borrowedAssets;}
 
     public String toString(){
-        return "  Health Factor: "+String.format("%.2f", healthFactor)+
+        return "  Health Factor: "+(healthFactor > 10 ? "MAX" : String.format("%.2f", healthFactor))+
                 "\n  Total Collateral: $"+String.format("%.2f", totalCollateralBase)+
                 "\n  Total debt: $"+String.format("%.2f", totalDebtBase);
     }

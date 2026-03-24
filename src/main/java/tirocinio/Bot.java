@@ -191,39 +191,46 @@ public class Bot extends TelegramLongPollingBot {
     private void showMyProfileCommand(Long id) throws Exception {
         User user = userCollection.requireUserById(id);
 
-        showUserMarketState(user);
-        String details = user.toString();
-
-        sendText(id, details);
+        if(user.getUserMarketState()==null && user.getUserAddress() != null && !user.getUserAddress().isEmpty()){
+            sendText(user.getTelegramID(), "Fetching ...");
+            List<Asset> userAssets = dataProcessor.getAllPositions(user.getUserAddress());
+            UserMarketState userMarketState = dataProcessor.calculateUserMarketState(userAssets);
+            user.setUserMarketState(userMarketState);
+        }
+        sendText(id, user.toString());
     }
 
     private void getAssistanceCommand(Long id)  throws IOException{
         User user = userCollection.requireUserById(id);
-        UserMarketState userMarketState = user.getUserMarketState();
+        if(!user.isEnabled()){
+            sendText(id, "Please enable your account first! \n/enableaccount");
+        }else{
+            UserMarketState userMarketState = user.getUserMarketState();
 
-        double amountToAdd = dataProcessor.findMinCollateralToAdd(
-                userMarketState.getTotalCollateralBaseCF(),
-                userMarketState.getTotalDebtBase(),
-                user.getRiskAppetite().getDesiredHealthFactor()+ 0.075
-        );
+            double amountToAdd = dataProcessor.findMinCollateralToAdd(
+                    userMarketState.getTotalCollateralBaseCF(),
+                    userMarketState.getTotalDebtBase(),
+                    user.getRiskAppetite().getDesiredHealthFactor()+ 0.075
+            );
 
-        double amountToRepay = dataProcessor.findMinimumDebtToRepay(
-                userMarketState.getTotalCollateralBaseCF(),
-                userMarketState.getTotalDebtBase(),
-                user.getRiskAppetite().getDesiredHealthFactor()+ 0.075
-        );
+            double amountToRepay = dataProcessor.findMinimumDebtToRepay(
+                    userMarketState.getTotalCollateralBaseCF(),
+                    userMarketState.getTotalDebtBase(),
+                    user.getRiskAppetite().getDesiredHealthFactor()+ 0.075
+            );
 
-        sendText(id, "If you want to to fix your health factor:" +
-                "\nAdd $" + String.format("%.2f", amountToAdd)+ " of collateral"+
-                "\nOr" +
-                "\nRepay $" + String.format("%.2f", amountToRepay) + " of debt");
+            sendText(id, "If you want to to fix your health factor:" +
+                    "\nAdd $" + String.format("%.2f", amountToAdd)+ " of collateral"+
+                    "\nOr" +
+                    "\nRepay $" + String.format("%.2f", amountToRepay) + " of debt");
+        }
     }
 
     private void enableAccountCommand(Long id) throws IOException{
         User user = userCollection.requireUserById(id);
         if(user.isEnabled()){
             sendText(id, "You profile has already been enabled!");
-        }else if(user.getUserAddress().isEmpty()){
+        }else if(user.getUserAddress()==null || user.getUserAddress().isEmpty()){
             sendText(id, "To enable your account you need an address!" +
                     "\nUse /updateaddress");
         }else{
@@ -252,16 +259,6 @@ public class Bot extends TelegramLongPollingBot {
             userCollection.deleteUserById(id);
             sendText(id, "All your data has been deleted.\nIf you want to start it all over from scratch use /start");
             System.out.println("Deleted the user with the ID: " + id);
-        }
-    }
-
-    private void showUserMarketState (User user) throws Exception {
-        if(user.getUserMarketState()==null){
-            sendText(user.getTelegramID(), "Fetching ...");
-
-            List<Asset> userAssets = dataProcessor.getAllPositions(user.getUserAddress());
-            UserMarketState userMarketState = dataProcessor.calculateUserMarketState(userAssets);
-            user.setUserMarketState(userMarketState);
         }
     }
 
