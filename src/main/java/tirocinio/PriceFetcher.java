@@ -19,8 +19,7 @@ public class PriceFetcher {
         client = new OkHttpClient();
         urlStart = "https://deep-index.moralis.io/api/v2.2/erc20/";
         urlEnd = "/price?chain=base";
-        apiKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6ImJjZWMzYzlhLWNkY2YtNGRlZS04ZjAxLWFmY2UxZTlkZjdlOCIsIm9yZ0lkIjoiMzgwMzUzIiwidXNlcklkIjoiMzkwODI5IiwidHlwZSI6IlBST0pFQ1QiLCJ0eXBlSWQiOiIzMmY0MjkzYy03NGQ2LTRhZDgtOGIwYi0yY2ZkNGJiMmExNjQiLCJpYXQiOjE3MDk2NTE2OTcsImV4cCI6NDg2NTQxMTY5N30.D0lQYbFCjlEJwBtnvC9WPcs3SO3LX2thVmVdk1gittg";
-        //other api key = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6ImY3ZjJlNzgwLTFiNTItNDYzYy04ZjU2LTRmYWUyYmY5ZWY0ZiIsIm9yZ0lkIjoiNDg3OTQ5IiwidXNlcklkIjoiNTAyMDMyIiwidHlwZUlkIjoiZDE1NDg0YmYtYmUxZC00MGJlLWI4MDItN2M4ZDIxYTQzMjI0IiwidHlwZSI6IlBST0pFQ1QiLCJpYXQiOjE3NjcwMjA1MzUsImV4cCI6NDkyMjc4MDUzNX0.l8uiGANX9oLWa5_YawM58dahZp_ruUbNL3eGhX_10KM
+        apiKey = Config.moralisApiKey();
     }
 
     public double getTokenPrice(String tokenAddress) throws IOException {

@@ -7,6 +7,8 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
 
+        Config.load();
+
         DataBase db = new DataBase();
         UserCollection userCollection = new UserCollection(db);
         MyDataProcessor dataProcessor = new MyDataProcessor();
@@ -22,5 +24,6 @@ public class Main {
             guardian.stop();
             dataProcessor.shutdown();
         }));
+
     }
 }

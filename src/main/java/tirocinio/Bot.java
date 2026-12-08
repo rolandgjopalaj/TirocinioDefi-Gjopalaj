@@ -23,7 +23,7 @@ public class Bot extends TelegramLongPollingBot {
 
     @Override
     public String getBotToken() {
-        return "8428102252:AAEfYFL0FSwFw_pvtpXopxilDeB7jH1fO7g";
+        return Config.telegramBotToken();
     }
 
     @Override
