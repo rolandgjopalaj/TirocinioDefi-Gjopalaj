@@ -75,5 +75,6 @@ Ogni utente imposta il proprio "Risk Appetite" (Aggressive, Moderate, Defensive)
 - **Database**: NoSQL: Salva profili.
 
 ---
-#Curiosità
+# Curiosità
+
 Nel file Tesi_GJopalaj.pdf trovate lo studio per intero.
